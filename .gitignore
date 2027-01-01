@@ -1,0 +1,11 @@
+# Secrets & local runtime data
+.env
+data/
+screenshots/
+venv/
+__pycache__/
+*.pyc
+output_*.mp4
+road.mp4 (2).mp4
+frontend/node_modules/
+data/*.bak

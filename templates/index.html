@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drone-Based Automated Road Damage Detection and Classification</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- ══ AUTHENTICATION GATE (shown when logged out) ══ -->
+  <div id="authGate" class="auth-gate" style="display:none;">
+    <div class="auth-card">
+      <div class="auth-banner">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path>
+            <path d="M4 7l5 5"></path><path d="M20 7l-5 5"></path>
+            <path d="M4 17l5-5"></path><path d="M20 17l-5-5"></path>
+            <circle cx="4" cy="7" r="2"></circle><circle cx="20" cy="7" r="2"></circle>
+            <circle cx="4" cy="17" r="2"></circle><circle cx="20" cy="17" r="2"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>Drone-Based Automated Road Damage Detection and Classification</h1>
+          <p>Sign in as Citizen User, Maintenance Official, or Administrator</p>
+        </div>
+      </div>
+
+      <div class="auth-mode-tabs">
+        <button type="button" class="auth-mode-btn active" id="modeLoginBtn">Sign In</button>
+        <button type="button" class="auth-mode-btn" id="modeRegBtn">Create Citizen Account</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <div class="field">
+          <label for="loginEmail">Email Address</label>
+          <input type="text" id="loginEmail" placeholder="you@example.com" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password" required />
+        </div>
+        <div id="loginError" class="auth-error" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary btn-lg" id="btnLoginSubmit">Sign In</button>
+
+        <div class="demo-box">
+          <div class="demo-title">Quick Demo Login (default accounts — change in Admin Console)</div>
+          <div class="demo-btns">
+            <button type="button" class="btn btn-sm btn-outline" data-demo="user">Citizen User</button>
+            <button type="button" class="btn btn-sm btn-outline" data-demo="official">Official (PWD)</button>
+            <button type="button" class="btn btn-sm btn-outline" data-demo="admin">Admin</button>
+          </div>
+          <div class="demo-creds">
+            <code>user@roaddamage.local / User@123</code> &bull;
+            <code>official@roaddamage.local / Official@123</code> &bull;
+            <code>admin@roaddamage.local / Admin@123</code>
+          </div>
+        </div>
+      </form>
+
+      <form id="registerForm" class="auth-form" style="display:none;">
+        <div class="field">
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" placeholder="Your full name" required />
+        </div>
+        <div class="field">
+          <label for="regEmail">Email Address</label>
+          <input type="text" id="regEmail" placeholder="you@gmail.com" required />
+        </div>
+        <div class="field">
+          <label for="regPass">Password (min 6 characters)</label>
+          <input type="password" id="regPass" placeholder="Create a password" required />
+        </div>
+        <div id="regError" class="auth-error" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary btn-lg" id="btnRegSubmit">Create Citizen Account</button>
+        <p class="note-small" style="text-align:center;">Self-registered accounts receive the <strong>Citizen User</strong> role. Officials &amp; Admins are managed inside the Admin Console.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══ MAIN APPLICATION SHELL ══ -->
+  <div id="appShell" style="display:none;">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path>
+            <path d="M4 7l5 5"></path><path d="M20 7l-5 5"></path>
+            <path d="M4 17l5-5"></path><path d="M20 17l-5-5"></path>
+            <circle cx="4" cy="7" r="2"></circle><circle cx="20" cy="7" r="2"></circle>
+            <circle cx="4" cy="17" r="2"></circle><circle cx="20" cy="17" r="2"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>Drone-Based Automated Road Damage Detection and Classification</h1>
+          <p class="subtitle">AI Pipeline &bull; Classification &amp; Sizing &bull; SQLite Database &bull; Authority Reporting</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="header-kpis" id="headerKpis">
+          <div class="hkpi"><span id="kpiTotal">0</span><small>Inspections</small></div>
+          <div class="hkpi"><span id="kpiPotholes">0</span><small>Potholes</small></div>
+          <div class="hkpi"><span id="kpiCracks">0</span><small>Cracks</small></div>
+          <div class="hkpi"><span id="kpiDispatched">0</span><small>Dispatched</small></div>
+        </div>
+        <div class="user-chip" id="userChip">
+          <div>
+            <strong id="curUserName">—</strong>
+            <span class="role-pill" id="curUserRole">—</span>
+          </div>
+          <button type="button" class="btn-logout" id="btnLogout">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="upload" role="tab">1–2. Upload &amp; Pipeline</button>
+      <button class="tab" data-tab="results" role="tab">7 &amp; 9. Results &amp; Reports</button>
+      <button class="tab" data-tab="database" role="tab" id="tabBtnDatabase">8. Database History</button>
+      <button class="tab" data-tab="authority" role="tab" id="tabBtnAuthority" data-roles="official,admin">10. Authority Dispatch</button>
+      <button class="tab" data-tab="admin" role="tab" id="tabBtnAdmin" data-roles="admin">Admin Console</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Persistent 10-Step Architecture Pipeline Status Bar -->
+    <section class="card pipeline-card">
+      <div class="pipeline-header">
+        <h2>System Architecture Pipeline Status (Steps 1–10)</h2>
+        <span class="badge badge-neutral" id="pipelineStatusBadge">Idle — Ready for Upload</span>
+      </div>
+      <div class="pipeline-steps" id="pipelineSteps">
+        <div class="pstep" data-step="1"><span class="num">1</span><span class="lbl">Drone Media</span></div>
+        <div class="pstep" data-step="2"><span class="num">2</span><span class="lbl">Web Upload</span></div>
+        <div class="pstep" data-step="3"><span class="num">3</span><span class="lbl">Preprocess</span></div>
+        <div class="pstep" data-step="4"><span class="num">4</span><span class="lbl">CNN Features</span></div>
+        <div class="pstep" data-step="5"><span class="num">5</span><span class="lbl">YOLO Localize</span></div>
+        <div class="pstep" data-step="6"><span class="num">6</span><span class="lbl">Classify &amp; Size</span></div>
+        <div class="pstep" data-step="7"><span class="num">7</span><span class="lbl">PDF/CSV Report</span></div>
+        <div class="pstep" data-step="8"><span class="num">8</span><span class="lbl">SQLite DB</span></div>
+        <div class="pstep" data-step="9"><span class="num">9</span><span class="lbl">Results UI</span></div>
+        <div class="pstep" data-step="10"><span class="num">10</span><span class="lbl">Authorities</span></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+      </div>
+      <p class="progress-msg" id="progressMsg">Upload a drone image or video (or run a workspace sample) to start the pipeline.</p>
+    </section>
+
+    <!-- ══ TAB 1: UPLOAD & PIPELINE ══ -->
+    <section class="tab-panel active" id="tab-upload">
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="section-title">Upload Drone Image or Video</h2>
+          <p class="muted">Supports JPG, PNG, BMP, WEBP, MP4, AVI, MOV, MKV, and WEBM (up to 500 MB).</p>
+
+          <form id="uploadForm">
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" name="file" accept="image/*,video/*" hidden />
+              <div class="dz-icon">⬆</div>
+              <p class="dz-title" id="dzTitle">Drag &amp; drop drone image or video here</p>
+              <p class="dz-sub" id="dzSub">or click to browse files from your computer</p>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="roadName">Road / Segment Name</label>
+                <input type="text" id="roadName" name="road_name" placeholder="e.g., NH-44 Sector B" />
+              </div>
+              <div class="field">
+                <label for="location">Location / GPS Coordinates</label>
+                <input type="text" id="location" name="location" placeholder="e.g., 17.3850° N, 78.4867° E" />
+              </div>
+              <div class="field">
+                <label for="pxPerM">Calibration (px/m, optional)</label>
+                <input type="number" id="pxPerM" name="px_per_m" min="0.1" step="0.1" placeholder="Leave blank for px units" />
+              </div>
+              <div class="field">
+                <label for="frameStep">Video Frame Step</label>
+                <select id="frameStep" name="frame_step">
+                  <option value="1">Every 1 frame (Slowest / Highest detail)</option>
+                  <option value="5" selected>Every 5 frames (Balanced — Recommended)</option>
+                  <option value="10">Every 10 frames (Fast)</option>
+                  <option value="15">Every 15 frames (Very Fast)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="notes">Inspection Notes</label>
+              <textarea id="notes" name="notes" rows="2" placeholder="Weather, drone altitude, lighting notes..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+              Start AI Detection Pipeline
+            </button>
+          </form>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <h2 class="section-title">Quick Test — Workspace Samples</h2>
+            <p class="muted">Run the complete pipeline directly on existing videos inside your project folder.</p>
+            <div id="samplesList" class="samples-list">
+              <p class="muted">Loading sample files...</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">Backend AI Modules Connected</h2>
+            <ul class="tech-list">
+              <li><span class="dot dot-blue"></span><strong>Preprocessing:</strong> Resize (max 1280px), normalize, CLAHE contrast enhancement</li>
+              <li><span class="dot dot-blue"></span><strong>CNN Feature Extraction:</strong> <code>LRASPP-MobileNetV3-Large</code> semantic scene features</li>
+              <li><span class="dot dot-amber"></span><strong>Detection &amp; Localization:</strong> <code>YOLOv8n-seg</code> + Road-Distress Localizer (bounding boxes)</li>
+              <li><span class="dot dot-red"></span><strong>Damage Classification:</strong> Pothole, Longitudinal, Transverse &amp; Alligator Cracks with pixel/calibrated sizing</li>
+              <li><span class="dot dot-green"></span><strong>Storage &amp; Export:</strong> SQLite (<code>data/road_damage.db</code>), PDF &amp; CSV report generator</li>
+            </ul>
+            <p class="note-small">Note: Backend uses <code>YOLOv8n-seg</code> (from your existing script) and <code>LRASPP-MobileNetV3</code> for Step 4–5 feature extraction &amp; detection. Without <code>px/m</code> calibration, measurements are reported truthfully in exact pixels (<code>px</code> / <code>px²</code>).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ TAB 2: RESULTS & REPORTS ══ -->
+    <section class="tab-panel" id="tab-results">
+      <div id="resultsEmpty" class="card empty-state">
+        <h2>No Inspection Selected</h2>
+        <p>Upload a drone image/video, run a sample, or pick a past record from the <strong>Database History</strong> tab.</p>
+      </div>
+
+      <div id="resultsContent" style="display:none;">
+        <div class="card results-head">
+          <div>
+            <h2 id="resTitle">—</h2>
+            <p class="muted" id="resMeta">—</p>
+          </div>
+          <div class="results-actions">
+            <span class="badge" id="resSeverity">—</span>
+            <a class="btn btn-outline" id="btnPdf" href="#" target="_blank">Export PDF</a>
+            <a class="btn btn-outline" id="btnCsv" href="#">Export CSV</a>
+            <a class="btn btn-outline" id="btnVideo" href="#" style="display:none;">Download MP4</a>
+            <button class="btn btn-primary" id="btnGoEmail" type="button" data-roles="official,admin">Email Official</button>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="dcard dcard-pothole">
+            <span class="dlabel">Pothole</span>
+            <span class="dval" id="cntPothole">0</span>
+          </div>
+          <div class="dcard dcard-long">
+            <span class="dlabel">Longitudinal Crack</span>
+            <span class="dval" id="cntLong">0</span>
+          </div>
+          <div class="dcard dcard-trans">
+            <span class="dlabel">Transverse Crack</span>
+            <span class="dval" id="cntTrans">0</span>
+          </div>
+          <div class="dcard dcard-allig">
+            <span class="dlabel">Alligator Crack</span>
+            <span class="dval" id="cntAllig">0</span>
+          </div>
+        </div>
+
+        <div class="grid-2 results-visuals">
+          <div class="card">
+            <div class="card-head-inline">
+              <h3 class="section-title">Original vs. Annotated Comparison</h3>
+              <small class="muted">Drag slider to compare</small>
+            </div>
+            <div class="compare-wrap" id="compareWrap">
+              <img id="imgOrig" alt="Original frame" />
+              <div class="compare-overlay" id="compareOverlay">
+                <img id="imgAnn" alt="Annotated frame" />
+              </div>
+              <input type="range" min="0" max="100" value="50" class="compare-range" id="compareRange" aria-label="Compare original and annotated" />
+              <div class="compare-divider" id="compareDivider"></div>
+              <span class="compare-tag tag-left">Annotated</span>
+              <span class="compare-tag tag-right">Original</span>
+            </div>
+          </div>
+
+          <div class="card" id="timelineCard">
+            <div class="card-head-inline">
+              <h3 class="section-title" id="kfTitle">Annotated Keyframe Timeline</h3>
+              <div class="timeline-controls" id="timelineControls">
+                <button class="btn btn-sm btn-outline" id="btnPrevKf" type="button">◀</button>
+                <button class="btn btn-sm btn-primary" id="btnPlayKf" type="button">Play</button>
+                <button class="btn btn-sm btn-outline" id="btnNextKf" type="button">▶</button>
+              </div>
+            </div>
+            <div class="kf-stage">
+              <img id="kfMainImg" alt="Keyframe preview" />
+            </div>
+            <div class="kf-meta">
+              <span id="kfInfo">Frame 0</span>
+              <input type="range" id="kfSlider" min="0" max="0" value="0" />
+            </div>
+            <div class="kf-thumbs" id="kfThumbs"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-inline">
+            <h3 class="section-title">Detailed Damage Measurements</h3>
+            <div class="table-filters">
+              <select id="detFilter">
+                <option value="all">All Damage Types</option>
+                <option value="pothole">Pothole</option>
+                <option value="longitudinal crack">Longitudinal Crack</option>
+                <option value="transverse crack">Transverse Crack</option>
+                <option value="alligator crack">Alligator Crack</option>
+              </select>
+              <span class="muted" id="detCountLabel">0 detections</span>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Frame</th>
+                  <th>Damage Class</th>
+                  <th>Location (X, Y)</th>
+                  <th>Bounding Box Size</th>
+                  <th>Estimated Length</th>
+                  <th>Area</th>
+                </tr>
+              </thead>
+              <tbody id="detTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ TAB 3: DATABASE HISTORY ══ -->
+    <section class="tab-panel" id="tab-database">
+      <div class="card">
+        <div class="card-head-inline">
+          <div>
+            <h2 class="section-title">SQLite Inspection Database</h2>
+            <p class="muted">All uploaded media, detections, measurements, and generated PDF/CSV reports.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btnRefreshDb" type="button">Refresh</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>File &amp; Road</th>
+                <th>Type</th>
+                <th>Counts (PH / LC / TC / AC)</th>
+                <th>Severity</th>
+                <th>Authority Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dbTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ TAB 4: GOVERNMENT & MAINTENANCE AUTHORITIES ══ -->
+    <section class="tab-panel" id="tab-authority">
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="section-title">Authority Dispatch &amp; Work Order Update</h2>
+          <p class="muted">Select an inspection to assign road maintenance teams and track repair resolution.</p>
+
+          <div class="field">
+            <label for="authSelect">Select Inspection</label>
+            <select id="authSelect"></select>
+          </div>
+
+          <div id="authSummary" class="auth-summary muted">No inspection selected.</div>
+
+          <form id="authForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="authStatus">Action / Status</label>
+                <select id="authStatus">
+                  <option value="Pending Review">Pending Review</option>
+                  <option value="Dispatched">Dispatched</option>
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="In Repair">In Repair</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="authAssignee">Department / Team</label>
+                <input type="text" id="authAssignee" placeholder="e.g., PWD Zone 3 Crew A" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="authNote">Authority Action Note</label>
+              <textarea id="authNote" rows="3" placeholder="Dispatch instructions, budget code, expected completion date..."></textarea>
+            </div>
+            <div class="results-actions">
+              <button type="submit" class="btn btn-primary">Save Authority Update</button>
+              <a class="btn btn-outline" id="authPdfLink" href="#" target="_blank">Open PDF Report</a>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Authority Audit Log</h2>
+          <p class="muted">Timestamped dispatch and maintenance actions recorded in SQLite.</p>
+          <div id="authLogList" class="audit-log">
+            <p class="muted">Select an inspection to view its log.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── EMAIL REPORT TO RESPECTIVE AREA OFFICIALS ── -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head-inline">
+            <div>
+              <h2 class="section-title">Compose &amp; Send Official Email</h2>
+              <p class="muted">Compose directly here, choose report or resolution template, and attach extra photos/videos/reports.</p>
+            </div>
+            <span class="badge badge-neutral" id="smtpReadyBadge">SMTP Not Configured</span>
+          </div>
+
+          <div id="matchedOfficialsHint" class="auth-summary muted">
+            Select an inspection above to auto-match area officials (or pick one below).
+          </div>
+
+          <div id="officialQuickChips" class="quick-chips"></div>
+
+          <form id="emailDispatchForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="emailTemplate">Email Type / Template</label>
+                <select id="emailTemplate">
+                  <option value="report">Initial Damage Report Dispatch</option>
+                  <option value="resolved">Complaint Resolved / Repair Completed</option>
+                  <option value="custom">Custom Official Email</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="emailTo">To (Official Email(s))</label>
+                <input type="text" id="emailTo" placeholder="engineer@pwd.gov.in, road.zone@city.gov" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="emailCc">CC (Optional)</label>
+                <input type="text" id="emailCc" placeholder="commissioner@city.gov" />
+              </div>
+              <div class="field">
+                <label for="emailSubject">Subject</label>
+                <input type="text" id="emailSubject" placeholder="[CRITICAL PRIORITY] Road Damage Inspection Report..." />
+              </div>
+            </div>
+            <div class="field">
+              <label for="emailNote" id="emailNoteLabel">Message / Resolution Details</label>
+              <textarea id="emailNote" rows="3" placeholder="Write repair details, complaint closure summary, or instructions for the official..."></textarea>
+            </div>
+
+            <div class="attach-box">
+              <div class="attach-checks">
+                <span class="attach-title">Include Inspection Files:</span>
+                <label><input type="checkbox" id="attPdf" checked /> PDF Report</label>
+                <label><input type="checkbox" id="attCsv" checked /> CSV Data</label>
+                <label><input type="checkbox" id="attAnnotated" checked /> Annotated Image</label>
+                <label><input type="checkbox" id="attOriginal" /> Original Image</label>
+              </div>
+              <div class="extra-drop" id="emailAttachDrop">
+                <input type="file" id="emailAttachInput" multiple hidden accept="image/*,video/*,.pdf,.csv,.txt,.doc,.docx,.xlsx" />
+                <span>📎 <strong>Attach extra media / proof files</strong> (after-repair photos, videos, PDFs — click or drag &amp; drop, max 20 MB total)</span>
+              </div>
+              <div id="emailAttachList" class="attach-pills"></div>
+            </div>
+
+            <div class="field checkbox-row" style="margin-top:8px;">
+              <label><input type="checkbox" id="emailMarkResolved" /> Also mark this complaint as <strong>Resolved</strong> in Database when sent</label>
+            </div>
+
+            <div class="results-actions">
+              <button type="submit" class="btn btn-primary" id="btnSendEmail">Send Email with Attachments</button>
+              <button type="button" class="btn btn-outline" id="btnPreviewEmail">Preview HTML Email</button>
+              <button type="button" class="btn btn-outline" id="btnSaveEml">Save .EML Draft</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Email Dispatch Log</h2>
+          <p class="muted">Every sent email, resolution notice, draft, and SMTP error logged in SQLite.</p>
+          <div id="emailLogList" class="audit-log">
+            <p class="muted">No emails dispatched yet.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── AREA OFFICIALS DIRECTORY & SMTP SETTINGS ── -->
+      <div class="grid-2" id="adminOnlyDispatchRow">
+        <div class="card" id="officialsCard">
+          <h2 class="section-title">Area Officials Directory (Auto-Routing)</h2>
+          <p class="muted">Map road/area keywords (e.g. <code>NH-44, Zone A</code>) to the respective official email.</p>
+
+          <form id="officialForm" class="compact-form" data-roles="admin">
+            <div class="form-grid">
+              <div class="field">
+                <label for="offArea">Area / Road Keyword(s)</label>
+                <input type="text" id="offArea" placeholder="e.g., NH-44, Zone A" />
+              </div>
+              <div class="field">
+                <label for="offName">Official Name</label>
+                <input type="text" id="offName" placeholder="e.g., Executive Engineer PWD" />
+              </div>
+              <div class="field">
+                <label for="offDept">Department</label>
+                <input type="text" id="offDept" placeholder="Road Maintenance Dept." />
+              </div>
+              <div class="field">
+                <label for="offEmail">Official Email</label>
+                <input type="text" id="offEmail" placeholder="zonea.pwd@gov.in" />
+              </div>
+            </div>
+            <div class="form-grid" style="align-items:end;">
+              <div class="field">
+                <label for="offCc">CC Emails (Optional)</label>
+                <input type="text" id="offCc" placeholder="supervisor@gov.in" />
+              </div>
+              <div class="field checkbox-row">
+                <label><input type="checkbox" id="offDefault" /> Fallback / Default official</label>
+                <button type="submit" class="btn btn-sm btn-primary">Add Official</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-scroll" style="margin-top:12px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Area Keyword</th>
+                  <th>Official</th>
+                  <th>Email</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="officialsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" id="smtpCard" data-roles="admin">
+          <div class="card-head-inline">
+            <div>
+              <h2 class="section-title">SMTP Email Service Settings</h2>
+              <p class="muted">Configure Gmail App Password, Outlook/Office365, Zoho, or custom SMTP.</p>
+            </div>
+            <select id="smtpPreset" style="width:auto;">
+              <option value="">Load Preset...</option>
+              <option value="gmail">Gmail (587 TLS)</option>
+              <option value="outlook">Outlook / M365 (587 TLS)</option>
+              <option value="zoho">Zoho Mail (587 TLS)</option>
+              <option value="yahoo">Yahoo Mail (465 SSL)</option>
+            </select>
+          </div>
+
+          <form id="smtpForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="smtpHost">SMTP Host</label>
+                <input type="text" id="smtpHost" placeholder="smtp.gmail.com" />
+              </div>
+              <div class="field">
+                <label for="smtpPort">Port &amp; Security</label>
+                <div style="display:flex;gap:8px;">
+                  <input type="number" id="smtpPort" placeholder="587" style="width:90px;" />
+                  <select id="smtpSecurity">
+                    <option value="starttls">STARTTLS</option>
+                    <option value="ssl">SSL/TLS</option>
+                    <option value="none">None</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="smtpFromName">Sender Display Name</label>
+                <input type="text" id="smtpFromName" placeholder="Drone-Based Automated Road Damage Detection and Classification" />
+              </div>
+              <div class="field">
+                <label for="smtpFromEmail">Sender Email</label>
+                <input type="text" id="smtpFromEmail" placeholder="your-address@gmail.com" />
+              </div>
+              <div class="field">
+                <label for="smtpUser">SMTP Username</label>
+                <input type="text" id="smtpUser" placeholder="your-address@gmail.com" />
+              </div>
+              <div class="field">
+                <label for="smtpPass">App Password <small class="muted" id="smtpPassState"></small></label>
+                <input type="password" id="smtpPass" placeholder="Leave blank to keep saved password" autocomplete="new-password" />
+              </div>
+            </div>
+
+            <div class="field checkbox-row">
+              <label><input type="checkbox" id="smtpAutoSend" /> Auto-email matched official immediately after PDF/CSV report generation</label>
+            </div>
+
+            <div class="results-actions">
+              <button type="submit" class="btn btn-primary">Save SMTP Settings</button>
+              <input type="text" id="smtpTestRecipient" placeholder="Test email recipient..." style="width:210px;" />
+              <button type="button" class="btn btn-outline" id="btnTestSmtp">Send Test Email</button>
+            </div>
+            <p class="note-small">Tip: For Gmail, enable 2-Step Verification and generate a 16-character <strong>App Password</strong> (regular account passwords are rejected by Google SMTP). Credentials are stored locally in <code>data/road_damage.db</code> and never returned to the browser.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ TAB 5: ADMIN MONITORING CONSOLE (Admin role only) ══ -->
+    <section class="tab-panel" id="tab-admin">
+      <div class="kpi-row">
+        <div class="dcard" style="border-top-color:#0b3d7a;">
+          <span class="dlabel">Total Users</span>
+          <span class="dval" id="admUsersTotal">0</span>
+        </div>
+        <div class="dcard" style="border-top-color:#f59e0b;">
+          <span class="dlabel">Officials</span>
+          <span class="dval" id="admOfficialsTotal">0</span>
+        </div>
+        <div class="dcard" style="border-top-color:#16a34a;">
+          <span class="dlabel">Active Sessions</span>
+          <span class="dval" id="admSessionsTotal">0</span>
+        </div>
+        <div class="dcard" style="border-top-color:#19afeb;">
+          <span class="dlabel">Emails Sent</span>
+          <span class="dval" id="admEmailsSent">0</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head-inline">
+            <div>
+              <h2 class="section-title">User &amp; Role Management</h2>
+              <p class="muted">Create official/admin accounts, assign area keywords, reset passwords, or deactivate users.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline" id="btnRefreshAdmin">Refresh</button>
+          </div>
+
+          <form id="adminCreateUserForm" class="compact-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="admName">Full Name</label>
+                <input type="text" id="admName" placeholder="e.g., Zone A Engineer" required />
+              </div>
+              <div class="field">
+                <label for="admEmail">Email</label>
+                <input type="text" id="admEmail" placeholder="engineer@pwd.gov.in" required />
+              </div>
+              <div class="field">
+                <label for="admPass">Password</label>
+                <input type="password" id="admPass" placeholder="Min 6 characters" required />
+              </div>
+              <div class="field">
+                <label for="admRole">Role</label>
+                <select id="admRole">
+                  <option value="official">Official (Maintenance Officer)</option>
+                  <option value="user">User (Citizen)</option>
+                  <option value="admin">Admin (Full Access)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="admDept">Department</label>
+                <input type="text" id="admDept" placeholder="e.g., PWD Zone A" />
+              </div>
+              <div class="field">
+                <label for="admArea">Assigned Area Keyword(s)</label>
+                <input type="text" id="admArea" placeholder="Blank = all areas, or NH-44, Zone A" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Create Account</button>
+          </form>
+
+          <div class="table-scroll" style="margin-top:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Area / Dept</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">System Activity &amp; Security Audit Log</h2>
+          <p class="muted">Real-time monitoring of logins, uploads, status changes, emails, and admin actions.</p>
+          <div id="adminActivityList" class="audit-log" style="max-height:520px;">
+            <p class="muted">Loading activity logs...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div><!-- /#appShell -->
+
+  <!-- Email HTML Preview Modal -->
+  <div id="emailPreviewModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Official Email Preview (HTML + Inline Image)</h3>
+        <button type="button" class="btn btn-sm btn-outline" id="btnCloseModal">Close</button>
+      </div>
+      <iframe id="emailPreviewFrame" title="Email Preview" class="preview-iframe" sandbox=""></iframe>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

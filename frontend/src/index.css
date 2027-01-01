@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-card;
+  }
+  .section-title {
+    @apply text-base sm:text-[1.03rem] font-bold text-navy-dark mb-1;
+  }
+  .label {
+    @apply block text-xs font-semibold text-slate-600 mb-1;
+  }
+  .input {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold text-sm px-4 py-2 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap;
+  }
+  .btn-sm {
+    @apply text-xs px-2.5 py-1.5 rounded-md;
+  }
+  .btn-lg {
+    @apply w-full py-2.5 text-sm sm:text-base;
+  }
+  .btn-primary {
+    @apply bg-navy text-white hover:bg-navy-light active:bg-navy-dark shadow-sm;
+  }
+  .btn-outline {
+    @apply bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:border-slate-400;
+  }
+  .btn-danger {
+    @apply bg-red-600 text-white hover:bg-red-700;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold tracking-wide whitespace-nowrap;
+  }
+  .table-wrap {
+    @apply w-full overflow-x-auto -mx-1 px-1;
+  }
+  .data-table {
+    @apply w-full border-collapse text-sm min-w-[640px];
+  }
+  .data-table thead th {
+    @apply bg-slate-50 text-slate-600 text-left text-xs font-bold uppercase tracking-wider px-3 py-2.5 border-b border-slate-200 whitespace-nowrap;
+  }
+  .data-table tbody td {
+    @apply px-3 py-2.5 border-b border-slate-100 align-middle;
+  }
+  .data-table tbody tr:hover {
+    @apply bg-slate-50/70;
+  }
+}
+
+/* Comparison range slider thumb styling */
+.compare-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+}
+.compare-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 100%;
+  background: transparent;
+  cursor: ew-resize;
+}
+.compare-range::-moz-range-thumb {
+  width: 28px;
+  height: 100%;
+  background: transparent;
+  border: none;
+  cursor: ew-resize;
+}
+
+/* Hide scrollbars nicely on horizontal tab strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Prevent duplicate password reveal button in Microsoft Edge */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
