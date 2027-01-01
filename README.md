@@ -94,7 +94,7 @@ Access control is enforced **server-side**.
 ## 🏗️ Architecture
 
 <p align="center">
-  <img src="Drone_Road_Damage_Detection_Architecture%20(1).png" alt="System architecture: drone media, web upload, AI pipeline, reports, database, results display, and authorities" width="100%">
+  <img src="Drone Road Damage Detection Architecture(1).png" alt="System architecture: drone media, web upload, AI pipeline, reports, database, results display, and authorities" width="100%">
 </p>
 
 <details>
